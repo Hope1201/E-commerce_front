@@ -1,0 +1,45 @@
+<template>
+  <div class="flex items-center justify-center w-screen bg-black">
+    <h1>Posts</h1>
+    <div v-if="loading">Loading...</div>
+    <div v-if="error" class="error">{{ error }}</div>
+    <ul v-else>
+      <li v-for="post in response" :key="post.id">
+        {{ fetchData }}
+      </li>
+    </ul>
+  </div>
+</template>
+
+<script setup>
+import axios from 'axios'
+import { ref} from 'vue'
+
+const api=axios.create({
+  baseURL: 'https://api.themoviedb.org/3/authentication',
+  headers:{
+    Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI1YzdhZTgyMjE4YmRmNjg4ZGFmZGMzNjYxMTE1ODVmYyIsIm5iZiI6MTc0NzQ5MzgyMC45NjEsInN1YiI6IjY4MjhhM2JjZjVhNGY0ZWFjODBiY2YwYyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.m1n-zynTY-zKA6sLT-bVT1EwkdvsvcNblmHJBERfkX0` 
+    
+  },
+})
+ function MovieSearch() {
+  const response = ref([])
+  const loading = ref(false)
+  const error = ref(null)
+
+  const searchMovies = async (query) => {
+    loading.value = true
+    error.value = null
+    try{
+      const res = await api.get('/search/movie',{
+        params: { query }
+      })
+      response.value = res.data.results
+    } catch (err){
+      error.value = err
+    } finally {
+      loading.value = false
+    }
+  }
+}
+</script>
